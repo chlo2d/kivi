@@ -1,0 +1,46 @@
+# CI = Continuous Integration
+# Every time you push code (or open a PR), GitHub runs these checks automatically
+# so you catch broken tests before merging.
+
+name: CI
+
+# WHEN should this run?
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # A "job" is a unit of work. You can have multiple jobs (test, lint, deploy, etc.)
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Download your repository onto the CI machine
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      # 2. Install Go (version is read from go.mod automatically)
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # 3. Make sure go.mod and go.sum are consistent
+      - name: Verify dependencies
+        run: go mod verify
+
+      # 4. Run static analysis (catches common bugs without running the program)
+      - name: Vet
+        run: go vet ./...
+
+      # 5. Run your tests
+      - name: Test
+        run: go test -race -count=1 ./...
+
+      # 6. Make sure the project still compiles
+      - name: Build
+        run: go build -v ./...
