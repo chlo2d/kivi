@@ -1,28 +1,16 @@
 package main
 
 import (
+	"chlo2d/kivi/server"
 	"chlo2d/kivi/storage"
-	"fmt"
+	"log"
 )
 
 func main() {
-	fmt.Println("hellur\nyuurrrr")
-	storage := storage.NewMemoryStorage()
+	store := storage.NewMemoryStorage()
+	srv := server.New(":6379", store)
 
-	storage.Set("a", "apple")
-	storage.Set("b", "banana")
-	storage.Set("c", "canteloupe")
-
-	a, _ := storage.Get("a")
-	b, _ := storage.Get("b")
-	c, _ := storage.Get("c")
-
-	storage.Delete("a")
-	storage.Set("c", "cherry")
-	c, _ = storage.Get("c")
-	a, _ = storage.Get("a")
-
-	fmt.Println(a)
-	fmt.Println(b)
-	fmt.Println(c)
+	if err := srv.Run(); err != nil {
+		log.Fatal(err)
+	}
 }
